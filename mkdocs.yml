@@ -1,0 +1,21 @@
+site_name: forensic-testgate
+site_url: https://securityronin.github.io/forensic-testgate/
+repo_url: https://github.com/SecurityRonin/forensic-testgate
+repo_name: SecurityRonin/forensic-testgate
+theme:
+  name: material
+  features: [content.code.copy, navigation.top, search.highlight]
+markdown_extensions:
+  - admonition
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - tables
+  - toc: { permalink: true }
+nav:
+  - Home: index.md
+  - Purpose & Scope: PRD.md
+  - 'ADR 0001 — loud by construction': decisions/0001-loud-by-construction-no-quiet-variant.md
+  - Privacy: privacy.md
+  - Terms: terms.md
+
+plugins: [search]
