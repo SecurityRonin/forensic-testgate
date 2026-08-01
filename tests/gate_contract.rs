@@ -9,7 +9,6 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::path::PathBuf;
 use std::process::{Command, Output};
 
 /// A variable that must never exist in any environment this suite runs in.
@@ -93,7 +92,7 @@ fn a_set_variable_pointing_at_an_existing_path_is_returned() {
     std::env::set_var("FORENSIC_TESTGATE_EXISTING_PATH", &dir);
     let got = forensic_testgate::gated("FORENSIC_TESTGATE_EXISTING_PATH");
     std::env::remove_var("FORENSIC_TESTGATE_EXISTING_PATH");
-    assert_eq!(got, Some(PathBuf::from(dir)));
+    assert_eq!(got, Some(dir));
 }
 
 /// The unset-vs-missing distinction. A variable set to a path that is not there is a
