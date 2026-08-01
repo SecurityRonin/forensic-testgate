@@ -50,6 +50,21 @@ fn child_gated_set_but_missing() {
     let _ = forensic_testgate::gated("FORENSIC_TESTGATE_POINTS_NOWHERE");
 }
 
+#[test]
+#[ignore = "child fixture driven by the parent contract tests"]
+fn child_gated_file_dir_unset() {
+    assert!(forensic_testgate::gated_file(ABSENT, "anything.img").is_none());
+}
+
+#[test]
+#[ignore = "child fixture driven by the parent contract tests"]
+fn child_gated_file_entry_absent() {
+    assert!(
+        forensic_testgate::gated_file("FORENSIC_TESTGATE_REAL_DIR", "definitely-absent.img")
+            .is_none()
+    );
+}
+
 // ------------------------------------------------------------- the core contract
 
 #[test]
@@ -160,4 +175,53 @@ fn strict_mode_turns_an_unset_skip_into_a_failure() {
 fn strict_mode_is_off_by_default() {
     let out = run_child("child_gated_unset", &[]);
     assert!(out.status.success());
+}
+
+// ------------------------------------------- a named fixture inside a gated corpus
+
+/// The `dir.join(name)` + `if !path.exists() { return }` shape is the fleet's most
+/// common gate, and both halves of it skip quietly today. The missing *entry* is a
+/// skip rather than a failure — a corpus directory legitimately holds a subset of the
+/// fixtures — but it must still say so, and name what it looked for.
+#[test]
+fn gated_file_with_an_unset_dir_emits_a_notice_naming_the_variable() {
+    let out = run_child("child_gated_file_dir_unset", &[]);
+    let err = stderr_of(&out);
+    assert!(err.contains(ABSENT), "must name the variable; stderr:\n{err}");
+    assert!(err.to_lowercase().contains("skip"));
+    assert!(out.status.success());
+}
+
+#[test]
+fn gated_file_with_a_present_dir_but_absent_entry_names_both() {
+    let dir = std::env::temp_dir();
+    let out = run_child(
+        "child_gated_file_entry_absent",
+        &[("FORENSIC_TESTGATE_REAL_DIR", &dir.to_string_lossy())],
+    );
+    let err = stderr_of(&out);
+    assert!(
+        err.contains("FORENSIC_TESTGATE_REAL_DIR"),
+        "must name the variable; stderr:\n{err}"
+    );
+    assert!(
+        err.contains("definitely-absent.img"),
+        "must name the fixture it looked for; stderr:\n{err}"
+    );
+    assert!(
+        out.status.success(),
+        "an absent entry in a present corpus is a skip, not a failure"
+    );
+}
+
+#[test]
+fn gated_file_returns_the_path_when_the_entry_is_there() {
+    let dir = std::env::temp_dir().join("forensic-testgate-selftest");
+    std::fs::create_dir_all(&dir).unwrap();
+    let entry = dir.join("present.img");
+    std::fs::write(&entry, b"x").unwrap();
+    std::env::set_var("FORENSIC_TESTGATE_PRESENT_DIR", &dir);
+    let got = forensic_testgate::gated_file("FORENSIC_TESTGATE_PRESENT_DIR", "present.img");
+    std::env::remove_var("FORENSIC_TESTGATE_PRESENT_DIR");
+    assert_eq!(got, Some(entry));
 }

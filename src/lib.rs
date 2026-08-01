@@ -115,6 +115,11 @@ pub fn gated(var: &str) -> Option<PathBuf> {
     Some(path)
 }
 
+/// RED stage: signature only. Specified by `tests/gate_contract.rs`.
+pub fn gated_file(_var: &str, _name: &str) -> Option<PathBuf> {
+    None
+}
+
 /// Resolve a non-path value from `var`, always reporting when the gate does not open.
 ///
 /// Use this for gates whose value is not a filesystem path — a bare command name
