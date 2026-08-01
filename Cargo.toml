@@ -1,0 +1,34 @@
+[package]
+name = "forensic-testgate"
+version = "0.1.0"
+edition = "2021"
+# Low CI-verified floor: a zero-dependency dev-dependency that every fleet repo's
+# tests pull in must never be the thing that raises a downstream MSRV.
+rust-version = "1.75"
+license = "Apache-2.0"
+description = "Loud-by-construction environment gates for oracle-backed tests — a skipped differential test can never pass silently."
+repository = "https://github.com/SecurityRonin/forensic-testgate"
+homepage = "https://github.com/SecurityRonin/forensic-testgate"
+documentation = "https://docs.rs/forensic-testgate"
+readme = "README.md"
+authors = ["Albert Hui <albert.hui@gmail.com>"]
+keywords = ["testing", "forensics", "oracle", "differential", "fixtures"]
+categories = ["development-tools::testing"]
+exclude = [".github/", "docs/", "mkdocs.yml", "deny.toml", "renovate.json", ".pre-commit-config.yaml"]
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+correctness = "deny"
+suspicious = "deny"
+module_name_repetitions = { level = "allow", priority = 1 }
+must_use_candidate = { level = "allow", priority = 1 }
+missing_errors_doc = { level = "allow", priority = 1 }
+missing_panics_doc = { level = "allow", priority = 1 }
+unwrap_used = { level = "deny", priority = 0 }
+expect_used = { level = "deny", priority = 0 }
