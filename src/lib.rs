@@ -83,6 +83,13 @@ fn missing_notice(var: &str, value: &str) -> String {
     )
 }
 
+fn absent_entry_notice(var: &str, dir: &str, name: &str) -> String {
+    format!(
+        "SKIP [{TAG}]: {var} points at \"{dir}\", which does not contain \"{name}\" — \
+         this test did not run. The corpus is present but incomplete."
+    )
+}
+
 /// Emit the notice and skip — or, under strict mode, fail.
 fn miss<T>(msg: &str) -> Option<T> {
     assert!(!strict_enabled(), "{msg}");
@@ -115,9 +122,24 @@ pub fn gated(var: &str) -> Option<PathBuf> {
     Some(path)
 }
 
-/// RED stage: signature only. Specified by `tests/gate_contract.rs`.
-pub fn gated_file(_var: &str, _name: &str) -> Option<PathBuf> {
-    None
+/// Resolve `name` inside the corpus directory named by `var`.
+///
+/// This is the `dir.join(name)` + "is it actually there?" shape, with both halves made
+/// loud. An absent *entry* is a skip rather than a failure — unlike a corpus directory
+/// that is not there at all, a corpus legitimately holds only some of the fixtures —
+/// but the notice names both the variable and the entry it looked for.
+///
+/// # Panics
+///
+/// Panics when `var` names a directory that does not exist, and — under
+/// [`STRICT_VAR`] — when the variable is unset or the entry is absent.
+pub fn gated_file(var: &str, name: &str) -> Option<PathBuf> {
+    let dir = gated(var)?;
+    let entry = dir.join(name);
+    if !entry.exists() {
+        return miss(&absent_entry_notice(var, &dir.to_string_lossy(), name));
+    }
+    Some(entry)
 }
 
 /// Resolve a non-path value from `var`, always reporting when the gate does not open.

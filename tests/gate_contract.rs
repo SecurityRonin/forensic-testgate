@@ -187,7 +187,10 @@ fn strict_mode_is_off_by_default() {
 fn gated_file_with_an_unset_dir_emits_a_notice_naming_the_variable() {
     let out = run_child("child_gated_file_dir_unset", &[]);
     let err = stderr_of(&out);
-    assert!(err.contains(ABSENT), "must name the variable; stderr:\n{err}");
+    assert!(
+        err.contains(ABSENT),
+        "must name the variable; stderr:\n{err}"
+    );
     assert!(err.to_lowercase().contains("skip"));
     assert!(out.status.success());
 }
